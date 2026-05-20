@@ -1,41 +1,47 @@
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  background: #eef2f7;
-  color: #1f2937;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background:
+    radial-gradient(circle at top left, #3b82f6 0, transparent 35%),
+    radial-gradient(circle at top right, #7c3aed 0, transparent 30%),
+    linear-gradient(135deg, #0f172a, #1e293b);
+  color: #e5e7eb;
+  min-height: 100vh;
 }
 
 .container {
-  max-width: 900px;
-  margin: 40px auto;
-  padding: 20px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 20px;
 }
 
 h1 {
   text-align: center;
+  font-size: 44px;
   margin-bottom: 8px;
+  letter-spacing: 1px;
 }
 
 .subtitle {
   text-align: center;
-  color: #6b7280;
-  margin-bottom: 30px;
+  color: #cbd5e1;
+  margin-bottom: 34px;
 }
 
 .dashboard {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
 }
 
 .summary-card,
-.card,
-.suggestion,
-.record {
-  background: white;
-  padding: 20px;
-  border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+.card {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 24px;
+  border-radius: 22px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .summary-card {
@@ -43,87 +49,135 @@ h1 {
 }
 
 .summary-card h2 {
-  font-size: 32px;
-  color: #2563eb;
+  font-size: 42px;
   margin: 0;
+  color: #60a5fa;
 }
 
-.suggestion {
-  margin-top: 20px;
-  border-left: 6px solid #2563eb;
+.summary-card p {
+  color: #cbd5e1;
 }
 
 .card {
-  margin-top: 20px;
+  margin-top: 24px;
 }
 
-select,
+.card h2 {
+  margin-top: 0;
+  color: #f8fafc;
+}
+
 input,
 textarea {
   width: 100%;
-  padding: 12px;
+  padding: 13px;
   margin-top: 12px;
   box-sizing: border-box;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.75);
+  color: white;
+  outline: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8;
 }
 
 textarea {
-  min-height: 80px;
+  min-height: 90px;
 }
 
 button {
-  margin-top: 14px;
-  padding: 10px 18px;
+  margin-top: 16px;
+  padding: 11px 20px;
   border: none;
-  border-radius: 8px;
-  background: #2563eb;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
   color: white;
+  font-weight: bold;
   cursor: pointer;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.35);
 }
 
 button:hover {
-  opacity: 0.9;
+  transform: translateY(-1px);
+  opacity: 0.95;
 }
 
 .delete {
-  background: #dc2626;
+  background: linear-gradient(135deg, #ef4444, #be123c);
 }
 
-.records {
-  margin-top: 20px;
+.question {
+  font-size: 19px;
+  line-height: 1.7;
 }
 
-.record {
-  margin-top: 15px;
+.choice {
+  display: block;
+  background: rgba(15, 23, 42, 0.65);
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.bar-row {
-  display: grid;
-  grid-template-columns: 100px 1fr 60px;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
+.choice:hover {
+  background: rgba(59, 130, 246, 0.25);
 }
 
-.bar-bg {
-  height: 14px;
-  background: #e5e7eb;
-  border-radius: 999px;
-  overflow: hidden;
+.choice input {
+  width: auto;
+  margin-right: 10px;
 }
 
-.bar {
-  height: 100%;
-  background: #2563eb;
+.result {
+  font-weight: bold;
+  margin-top: 18px;
+  color: #fde68a;
+}
+
+.term-item,
+.weak-item {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 17px 0;
+}
+
+.term-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.term-item h3 {
+  margin-bottom: 6px;
+  color: #93c5fd;
+}
+
+.term-item p,
+.weak-item p {
+  color: #dbeafe;
+}
+
+.term-item span,
+.weak-item span {
+  color: #cbd5e1;
+  font-size: 14px;
 }
 
 @media (max-width: 700px) {
+  h1 {
+    font-size: 34px;
+  }
+
   .dashboard {
     grid-template-columns: 1fr;
   }
 
-  .bar-row {
-    grid-template-columns: 80px 1fr 50px;
+  .term-item {
+    flex-direction: column;
   }
 }

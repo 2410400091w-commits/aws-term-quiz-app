@@ -1,174 +1,220 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import "./App.css";
 
-const categories = ["IAM", "EC2", "S3", "VPC", "RDS", "CloudFront", "Lambda"];
+const initialTerms = [
+  {
+    id: 1,
+    term: "IAM",
+    meaning: "AWSリソースへのアクセス権限を管理するサービス",
+    category: "セキュリティ",
+    wrongCount: 0,
+  },
+  {
+    id: 2,
+    term: "EC2",
+    meaning: "AWS上で仮想サーバーを作成・利用できるサービス",
+    category: "コンピューティング",
+    wrongCount: 0,
+  },
+  {
+    id: 3,
+    term: "S3",
+    meaning: "画像やファイルなどを保存できるオブジェクトストレージサービス",
+    category: "ストレージ",
+    wrongCount: 0,
+  },
+  {
+    id: 4,
+    term: "VPC",
+    meaning: "AWS上に自分専用の仮想ネットワークを作るサービス",
+    category: "ネットワーク",
+    wrongCount: 0,
+  },
+];
 
 function App() {
-  const [records, setRecords] = useState(() => {
-    const saved = localStorage.getItem("studyRecords");
-    return saved ? JSON.parse(saved) : [];
+  const [terms, setTerms] = useState(() => {
+    const saved = localStorage.getItem("awsTerms");
+    return saved ? JSON.parse(saved) : initialTerms;
   });
 
-  const [category, setCategory] = useState("IAM");
-  const [time, setTime] = useState("");
-  const [correctRate, setCorrectRate] = useState("");
-  const [memo, setMemo] = useState("");
+  const [term, setTerm] = useState("");
+  const [meaning, setMeaning] = useState("");
+  const [category, setCategory] = useState("");
+  const [selectedAnswer, setSelectedAnswer] = useState("");
+  const [result, setResult] = useState("");
 
-  useEffect(() => {
-    localStorage.setItem("studyRecords", JSON.stringify(records));
-  }, [records]);
+  const saveTerms = (newTerms) => {
+    setTerms(newTerms);
+    localStorage.setItem("awsTerms", JSON.stringify(newTerms));
+  };
 
-  const addRecord = () => {
-    if (!time || !correctRate) return;
+  const addTerm = () => {
+    if (!term || !meaning || !category) return;
 
-    const newRecord = {
+    const newTerm = {
       id: Date.now(),
+      term,
+      meaning,
       category,
-      time: Number(time),
-      correctRate: Number(correctRate),
-      memo,
-      date: new Date().toLocaleDateString(),
+      wrongCount: 0,
     };
 
-    setRecords([newRecord, ...records]);
-    setTime("");
-    setCorrectRate("");
-    setMemo("");
+    saveTerms([newTerm, ...terms]);
+    setTerm("");
+    setMeaning("");
+    setCategory("");
   };
 
-  const deleteRecord = (id) => {
-    setRecords(records.filter((record) => record.id !== id));
+  const deleteTerm = (id) => {
+    saveTerms(terms.filter((item) => item.id !== id));
   };
 
-  const totalTime = records.reduce((sum, record) => sum + record.time, 0);
+  const quizTerm = useMemo(() => {
+    if (terms.length === 0) return null;
+    return terms[Math.floor(Math.random() * terms.length)];
+  }, [terms, result]);
 
-  const averageCorrectRate =
-    records.length === 0
-      ? 0
-      : Math.round(
-          records.reduce((sum, record) => sum + record.correctRate, 0) /
-            records.length
-        );
+  const choices = useMemo(() => {
+    if (!quizTerm) return [];
 
-  const categoryStats = categories.map((cat) => {
-    const filtered = records.filter((record) => record.category === cat);
-    const avg =
-      filtered.length === 0
-        ? null
-        : Math.round(
-            filtered.reduce((sum, record) => sum + record.correctRate, 0) /
-              filtered.length
-          );
+    const wrongChoices = terms
+      .filter((item) => item.id !== quizTerm.id)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3)
+      .map((item) => item.meaning);
 
-    return {
-      category: cat,
-      count: filtered.length,
-      avg,
-    };
-  });
+    return [quizTerm.meaning, ...wrongChoices].sort(() => Math.random() - 0.5);
+  }, [quizTerm, terms]);
 
-  const weakCategory = categoryStats
-    .filter((item) => item.avg !== null)
-    .sort((a, b) => a.avg - b.avg)[0];
+  const checkAnswer = () => {
+    if (!selectedAnswer || !quizTerm) return;
+
+    if (selectedAnswer === quizTerm.meaning) {
+      setResult("正解！");
+    } else {
+      setResult(`不正解。正解は「${quizTerm.meaning}」です。`);
+
+      const updatedTerms = terms.map((item) =>
+        item.id === quizTerm.id
+          ? { ...item, wrongCount: item.wrongCount + 1 }
+          : item
+      );
+
+      saveTerms(updatedTerms);
+    }
+
+    setSelectedAnswer("");
+  };
+
+  const weakTerms = terms.filter((item) => item.wrongCount > 0);
 
   return (
     <div className="container">
-      <h1>AWS Study Analyzer</h1>
+      <h1>AWS Term Quiz</h1>
       <p className="subtitle">
-        AWS資格学習の時間・正答率・苦手分野を可視化するアプリ
+        AWS用語を登録し、4択問題で復習できるアプリ
       </p>
 
       <div className="dashboard">
         <div className="summary-card">
-          <h2>{totalTime}分</h2>
-          <p>合計学習時間</p>
+          <h2>{terms.length}</h2>
+          <p>登録用語数</p>
         </div>
 
         <div className="summary-card">
-          <h2>{averageCorrectRate}%</h2>
-          <p>平均正答率</p>
-        </div>
-
-        <div className="summary-card">
-          <h2>{records.length}件</h2>
-          <p>学習記録</p>
+          <h2>{weakTerms.length}</h2>
+          <p>復習が必要な用語</p>
         </div>
       </div>
 
-      <div className="suggestion">
-        <h2>次に勉強すべき分野</h2>
-       {weakCategory && weakCategory.avg < 80 ? (
-  <p>
-    現在は <strong>{weakCategory.category}</strong> の正答率が
-    {weakCategory.avg}% と低めです。次回はこの分野を重点的に復習しましょう。
-  </p>
-) : weakCategory ? (
-  <p>
-    全体的に正答率は良好です。次回は新しい分野に進むか、学習時間が少ない分野を復習しましょう。
-  </p>
-) : (
-          <p>まだ分析に必要な記録がありません。まずは学習記録を追加しましょう。</p>
+      <div className="card">
+        <h2>用語を追加</h2>
+
+        <input
+          type="text"
+          placeholder="用語 例：CloudFront"
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+        />
+
+        <input
+          type="text"
+          placeholder="カテゴリ 例：ネットワーク"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        />
+
+        <textarea
+          placeholder="意味 例：コンテンツを高速配信するCDNサービス"
+          value={meaning}
+          onChange={(e) => setMeaning(e.target.value)}
+        />
+
+        <button onClick={addTerm}>追加する</button>
+      </div>
+
+      <div className="card quiz-card">
+        <h2>4択クイズ</h2>
+
+        {terms.length >= 4 && quizTerm ? (
+          <>
+            <p className="question">
+              <strong>{quizTerm.term}</strong> の説明として正しいものは？
+            </p>
+
+            {choices.map((choice) => (
+              <label className="choice" key={choice}>
+                <input
+                  type="radio"
+                  name="answer"
+                  value={choice}
+                  checked={selectedAnswer === choice}
+                  onChange={(e) => setSelectedAnswer(e.target.value)}
+                />
+                {choice}
+              </label>
+            ))}
+
+            <button onClick={checkAnswer}>回答する</button>
+
+            {result && <p className="result">{result}</p>}
+          </>
+        ) : (
+          <p>4択問題を作るには、用語を4つ以上登録してください。</p>
         )}
       </div>
 
       <div className="card">
-        <h2>学習記録を追加</h2>
+        <h2>復習リスト</h2>
 
-        <select value={category} onChange={(e) => setCategory(e.target.value)}>
-          {categories.map((cat) => (
-            <option key={cat}>{cat}</option>
-          ))}
-        </select>
-
-        <input
-          type="number"
-          placeholder="学習時間（分）"
-          value={time}
-          onChange={(e) => setTime(e.target.value)}
-        />
-
-        <input
-          type="number"
-          placeholder="正答率（%）"
-          value={correctRate}
-          onChange={(e) => setCorrectRate(e.target.value)}
-        />
-
-        <textarea
-          placeholder="メモ 例：IAMロールとポリシーの違いを復習"
-          value={memo}
-          onChange={(e) => setMemo(e.target.value)}
-        />
-
-        <button onClick={addRecord}>記録する</button>
+        {weakTerms.length === 0 ? (
+          <p>現在、復習が必要な用語はありません。</p>
+        ) : (
+          weakTerms
+            .sort((a, b) => b.wrongCount - a.wrongCount)
+            .map((item) => (
+              <div className="weak-item" key={item.id}>
+                <strong>{item.term}</strong>
+                <p>{item.meaning}</p>
+                <span>間違えた回数：{item.wrongCount}回</span>
+              </div>
+            ))
+        )}
       </div>
 
       <div className="card">
-        <h2>分野別の理解度</h2>
+        <h2>登録済み用語</h2>
 
-        {categoryStats.map((item) => (
-          <div className="bar-row" key={item.category}>
-            <span>{item.category}</span>
-            <div className="bar-bg">
-              <div
-                className="bar"
-                style={{ width: `${item.avg ?? 0}%` }}
-              ></div>
+        {terms.map((item) => (
+          <div className="term-item" key={item.id}>
+            <div>
+              <h3>{item.term}</h3>
+              <p>{item.meaning}</p>
+              <span>{item.category}</span>
             </div>
-            <span>{item.avg === null ? "-" : `${item.avg}%`}</span>
-          </div>
-        ))}
-      </div>
 
-      <div className="records">
-        {records.map((record) => (
-          <div className="record" key={record.id}>
-            <h3>{record.category}</h3>
-            <p>
-              {record.time}分 / 正答率 {record.correctRate}% / {record.date}
-            </p>
-            <p>{record.memo}</p>
-            <button className="delete" onClick={() => deleteRecord(record.id)}>
+            <button className="delete" onClick={() => deleteTerm(item.id)}>
               削除
             </button>
           </div>
